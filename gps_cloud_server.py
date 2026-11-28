@@ -440,7 +440,7 @@ async function calculateSelectedRoute(fitMap=false){
   routeLine=L.geoJSON(route.geometry,{style:{color:"#f97316",weight:5,opacity:.9}}).addTo(map);
   if(destinationMarker){
    destinationMarker.bindPopup("DESTINATION<br>Road distance: "+km.toFixed(2)+
-    " km<br>Estimated time: "+minutes+" min").openPopup();
+    " km<br>Estimated time: "+document.getElementById("eta").textContent).openPopup();
   }
   if(fitMap)map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
   lastRouteOrigin=start;
@@ -448,7 +448,7 @@ async function calculateSelectedRoute(fitMap=false){
   setStatus("Destination selected. Road distance: "+km.toFixed(2)+
    " km. Arrival time is calculated using the vehicle's live speed.");
  }catch(error){
-  setStatus("Route calculation failed: "+error.message);
+  setStatus("Waiting for route calculation.");
  }finally{
   routeBusy=false;
  }
