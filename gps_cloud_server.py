@@ -649,9 +649,8 @@ class GPSHandler(BaseHTTPRequestHandler):
                     history = conn.execute("""
                         SELECT email,latitude,longitude,accuracy,speed,recorded_at
                         FROM gps_locations
-                        WHERE email=%s
-                        ORDER BY id DESC LIMIT 10
-                    """, (email,)).fetchall()
+                        ORDER BY id DESC LIMIT 100
+                    """).fetchall()
 
                 item = None
                 if latest:
@@ -693,19 +692,11 @@ class GPSHandler(BaseHTTPRequestHandler):
                 return
             try:
                 with db() as conn:
-                    device = conn.execute("""
-                        SELECT email FROM gps_locations
-                        ORDER BY id DESC LIMIT 1
-                    """).fetchone()
-                    if not device:
-                        self.send_json(200, {"history": []})
-                        return
                     rows = conn.execute("""
                         SELECT email,latitude,longitude,accuracy,speed,recorded_at
                         FROM gps_locations
-                        WHERE email=%s
-                        ORDER BY id DESC LIMIT 10
-                    """, (device[0],)).fetchall()
+                        ORDER BY id DESC LIMIT 100
+                    """).fetchall()
                 history = [
                     {
                         "email": row[0], "latitude": row[1], "longitude": row[2],
