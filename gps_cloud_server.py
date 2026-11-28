@@ -363,6 +363,18 @@ th{color:#fb923c}
 let dashboardKey="",marker=null,trail=null,accuracyCircle=null,map=null;
 let timer=null,trackMode=false,destinationMarker=null,routeLine=null;
 let selectedDestination=null,lastRouteOrigin=null,lastRouteAt=0,routeBusy=false;
+let currentSpeedKmh=null,currentDistanceKm=null;
+function updateArrivalEstimate(){
+ const eta=document.getElementById("eta");
+ if(currentDistanceKm===null){
+  eta.textContent="--";
+ }else if(currentSpeedKmh===null||currentSpeedKmh<=0){
+  eta.textContent="Waiting for movement";
+ }else{
+  const minutes=Math.ceil((currentDistanceKm/currentSpeedKmh)*60);
+  eta.textContent=minutes+" min";
+ }
+}
 function setStatus(text){
  document.getElementById("status").textContent=text;
 }
@@ -419,9 +431,9 @@ async function calculateSelectedRoute(fitMap=false){
    throw new Error("No driving route found for this destination.");
   const route=result.routes[0];
   const km=route.distance/1000;
-  const minutes=Math.max(1,Math.round(route.duration/60));
+  currentDistanceKm=km;
   document.getElementById("distance").textContent=km.toFixed(2)+" km";
-  document.getElementById("eta").textContent=minutes+" min";
+  updateArrivalEstimate();
   if(routeLine)map.removeLayer(routeLine);
   routeLine=L.geoJSON(route.geometry,{style:{color:"#f97316",weight:5,opacity:.9}}).addTo(map);
   if(destinationMarker){
@@ -432,7 +444,7 @@ async function calculateSelectedRoute(fitMap=false){
   lastRouteOrigin=start;
   lastRouteAt=Date.now();
   setStatus("Destination selected. Road distance: "+km.toFixed(2)+
-   " km | Estimated arrival: "+minutes+" min (traffic not included).");
+   " km. Arrival time is calculated using the vehicle's live speed.");
  }catch(error){
   setStatus("Route calculation failed: "+error.message);
  }finally{
@@ -451,6 +463,8 @@ function clearLiveDisplay(){
  ["speed","accuracy","latitude","longitude","distance","eta"].forEach(id=>{
   document.getElementById(id).textContent="--";
  });
+ currentSpeedKmh=null;
+ currentDistanceKm=null;
  document.getElementById("updated").textContent="Waiting for fresh GPS data in the new session.";
  if(marker){map.removeLayer(marker);marker=null;}
  if(trail){map.removeLayer(trail);trail=null;}
@@ -540,8 +554,10 @@ async function refresh(){
   }
   const p=result.latest;
   const point=[p.latitude,p.longitude];
+  currentSpeedKmh=p.speed==null?null:p.speed*3.6;
   document.getElementById("speed").textContent=
-   (p.speed==null?"--":(p.speed*3.6).toFixed(1)+" km/h");
+   (currentSpeedKmh===null?"--":currentSpeedKmh.toFixed(1)+" km/h");
+  updateArrivalEstimate();
   document.getElementById("accuracy").textContent=
    (p.accuracy==null?"--":p.accuracy.toFixed(1)+" m");
   document.getElementById("latitude").textContent=p.latitude.toFixed(6);
