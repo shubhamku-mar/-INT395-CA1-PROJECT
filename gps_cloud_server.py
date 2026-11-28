@@ -335,6 +335,8 @@ th{color:#fb923c}
 <div class="metric">Accuracy<strong id="accuracy">--</strong></div>
 <div class="metric">Latitude<strong id="latitude">--</strong></div>
 <div class="metric">Longitude<strong id="longitude">--</strong></div>
+</div>
+<div class="metrics" style="margin-top:12px">
 <div class="metric">Distance<strong id="distance">--</strong></div>
 <div class="metric">Estimated Arrival<strong id="eta">--</strong></div>
 </div>
