@@ -335,6 +335,8 @@ th{color:#fb923c}
 <div class="metric">Accuracy<strong id="accuracy">--</strong></div>
 <div class="metric">Latitude<strong id="latitude">--</strong></div>
 <div class="metric">Longitude<strong id="longitude">--</strong></div>
+<div class="metric">Distance<strong id="distance">--</strong></div>
+<div class="metric">Estimated Arrival<strong id="eta">--</strong></div>
 </div>
 <p class="muted" id="updated">Waiting for GPS data.</p>
 <div class="actions">
@@ -360,6 +362,7 @@ th{color:#fb923c}
 <script>
 let dashboardKey="",marker=null,trail=null,accuracyCircle=null,map=null;
 let timer=null,trackMode=false,destinationMarker=null,routeLine=null;
+let selectedDestination=null,lastRouteOrigin=null,lastRouteAt=0,routeBusy=false;
 function setStatus(text){
  document.getElementById("status").textContent=text;
 }
@@ -386,13 +389,27 @@ function enableDestinationSelection(){
  document.getElementById("map").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function setDestination(destination){
+ selectedDestination=L.latLng(destination);
  if(destinationMarker)map.removeLayer(destinationMarker);
  if(routeLine)map.removeLayer(routeLine);
- destinationMarker=L.marker(destination).addTo(map)
+ destinationMarker=L.marker(selectedDestination).addTo(map)
   .bindPopup("Selected destination").openPopup();
- setStatus("Calculating road distance and estimated arrival time...");
+ lastRouteOrigin=null;
+ await calculateSelectedRoute(true);
+}
+function routeDistanceMeters(a,b){
+ const radians=value=>value*Math.PI/180;
+ const dLat=radians(b.lat-a.lat),dLng=radians(b.lng-a.lng);
+ const value=Math.sin(dLat/2)**2+
+  Math.cos(radians(a.lat))*Math.cos(radians(b.lat))*Math.sin(dLng/2)**2;
+ return 6371000*2*Math.atan2(Math.sqrt(value),Math.sqrt(1-value));
+}
+async function calculateSelectedRoute(fitMap=false){
+ if(!selectedDestination||!marker||routeBusy)return;
+ routeBusy=true;
  try{
   const start=marker.getLatLng();
+  const destination=selectedDestination;
   const url="https://router.project-osrm.org/route/v1/driving/"+
    start.lng+","+start.lat+";"+destination.lng+","+destination.lat+
    "?overview=full&geometries=geojson";
@@ -403,18 +420,35 @@ async function setDestination(destination){
   const route=result.routes[0];
   const km=route.distance/1000;
   const minutes=Math.max(1,Math.round(route.duration/60));
+  document.getElementById("distance").textContent=km.toFixed(2)+" km";
+  document.getElementById("eta").textContent=minutes+" min";
+  if(routeLine)map.removeLayer(routeLine);
   routeLine=L.geoJSON(route.geometry,{style:{color:"#f97316",weight:5,opacity:.9}}).addTo(map);
-  destinationMarker.bindPopup("DESTINATION<br>Road distance: "+km.toFixed(2)+
-   " km<br>Estimated time: "+minutes+" min").openPopup();
-  map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
+  if(destinationMarker){
+   destinationMarker.bindPopup("DESTINATION<br>Road distance: "+km.toFixed(2)+
+    " km<br>Estimated time: "+minutes+" min").openPopup();
+  }
+  if(fitMap)map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
+  lastRouteOrigin=start;
+  lastRouteAt=Date.now();
   setStatus("Destination selected. Road distance: "+km.toFixed(2)+
    " km | Estimated arrival: "+minutes+" min (traffic not included).");
  }catch(error){
   setStatus("Route calculation failed: "+error.message);
+ }finally{
+  routeBusy=false;
+ }
+}
+function refreshSelectedRouteIfNeeded(point){
+ if(!selectedDestination||!marker||routeBusy)return;
+ const now=Date.now();
+ const moved=lastRouteOrigin?routeDistanceMeters(lastRouteOrigin,marker.getLatLng()):Infinity;
+ if(moved>=30||now-lastRouteAt>=30000){
+  calculateSelectedRoute(false);
  }
 }
 function clearLiveDisplay(){
- ["speed","accuracy","latitude","longitude"].forEach(id=>{
+ ["speed","accuracy","latitude","longitude","distance","eta"].forEach(id=>{
   document.getElementById(id).textContent="--";
  });
  document.getElementById("updated").textContent="Waiting for fresh GPS data in the new session.";
@@ -531,6 +565,7 @@ async function refresh(){
    radius:Math.max(p.accuracy||0,3),
    color:"#00bfff",fillOpacity:.12
   }).addTo(map);
+  refreshSelectedRouteIfNeeded(point);
   setStatus("Connected. Live GPS data is updating.");
   renderHistory(result.history||[]);
  }catch(e){
