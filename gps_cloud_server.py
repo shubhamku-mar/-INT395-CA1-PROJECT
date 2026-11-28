@@ -340,6 +340,7 @@ th{color:#fb923c}
 <div class="actions">
 <button class="danger" onclick="resetLocation()">↻ RESET LOCATION / NEW SESSION</button>
 <button class="secondary" onclick="loadHistory()">◷ DEVICE HISTORY</button>
+<button onclick="enableDestinationSelection()">TRACK</button>
 </div>
 <p class="muted">Reset starts a new tracking session. Previous GPS records are kept.</p>
 </div>
@@ -358,7 +359,7 @@ th{color:#fb923c}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 let dashboardKey="",marker=null,trail=null,accuracyCircle=null,map=null;
-let timer=null;
+let timer=null,trackMode=false,destinationMarker=null,routeLine=null;
 function setStatus(text){
  document.getElementById("status").textContent=text;
 }
@@ -368,6 +369,49 @@ function setupMap(){
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
   maxZoom:19,attribution:"&copy; OpenStreetMap contributors"
  }).addTo(map);
+ map.on("click",async event=>{
+  if(!trackMode)return;
+  trackMode=false;
+  map.getContainer().style.cursor="";
+  if(!marker){setStatus("Waiting for live vehicle GPS before calculating the route.");return;}
+  await setDestination(event.latlng);
+ });
+}
+function enableDestinationSelection(){
+ if(!dashboardKey){setStatus("Connect with your dashboard key first.");return;}
+ if(!map){setupMap();}
+ trackMode=true;
+ map.getContainer().style.cursor="crosshair";
+ setStatus("TRACK is ready. Click your destination on the map.");
+ document.getElementById("map").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function setDestination(destination){
+ if(destinationMarker)map.removeLayer(destinationMarker);
+ if(routeLine)map.removeLayer(routeLine);
+ destinationMarker=L.marker(destination).addTo(map)
+  .bindPopup("Selected destination").openPopup();
+ setStatus("Calculating road distance and estimated arrival time...");
+ try{
+  const start=marker.getLatLng();
+  const url="https://router.project-osrm.org/route/v1/driving/"+
+   start.lng+","+start.lat+";"+destination.lng+","+destination.lat+
+   "?overview=full&geometries=geojson";
+  const response=await fetch(url);
+  const result=await response.json();
+  if(!response.ok||!result.routes||!result.routes.length)
+   throw new Error("No driving route found for this destination.");
+  const route=result.routes[0];
+  const km=route.distance/1000;
+  const minutes=Math.max(1,Math.round(route.duration/60));
+  routeLine=L.geoJSON(route.geometry,{style:{color:"#f97316",weight:5,opacity:.9}}).addTo(map);
+  destinationMarker.bindPopup("DESTINATION<br>Road distance: "+km.toFixed(2)+
+   " km<br>Estimated time: "+minutes+" min").openPopup();
+  map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
+  setStatus("Destination selected. Road distance: "+km.toFixed(2)+
+   " km | Estimated arrival: "+minutes+" min (traffic not included).");
+ }catch(error){
+  setStatus("Route calculation failed: "+error.message);
+ }
 }
 function clearLiveDisplay(){
  ["speed","accuracy","latitude","longitude"].forEach(id=>{
