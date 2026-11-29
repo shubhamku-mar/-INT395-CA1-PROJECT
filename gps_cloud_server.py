@@ -294,17 +294,38 @@ DASHBOARD_PAGE = r"""
  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
-header{padding:18px 22px;background:#1e293b}
+body{
+ margin:0;
+ background:linear-gradient(rgba(8,15,30,.72),rgba(8,15,30,.78)),
+ url('/assets/lpu-building.png') center center / cover fixed no-repeat;
+ color:white;font-family:Arial,sans-serif
+}
+header{
+ padding:18px 22px;
+ background:rgba(30,41,59,.70);
+ backdrop-filter:blur(10px);
+ -webkit-backdrop-filter:blur(10px);
+}
 h2{margin:0;color:#fb923c}
 main{padding:18px;max-width:1200px;margin:auto}
-.panel{background:#1e293b;padding:18px;border-radius:14px;margin-bottom:15px}
+.panel{
+ background:rgba(30,41,59,.70);
+ backdrop-filter:blur(9px);
+ -webkit-backdrop-filter:blur(9px);
+ border:1px solid rgba(255,255,255,.10);
+ padding:18px;border-radius:14px;margin-bottom:15px
+}
 input,button{padding:12px;border-radius:8px;font-size:15px}
 input{background:#0f172a;color:white;border:1px solid #64748b;width:min(100%,420px)}
 button{background:#f97316;border:0;font-weight:bold;cursor:pointer}
 #map{height:65vh;min-height:380px;border-radius:12px}
 .metrics{display:flex;gap:12px;flex-wrap:wrap}
-.metric{background:#0f172a;padding:13px;border-radius:9px;min-width:145px;flex:1}
+.metric{
+ background:rgba(15,23,42,.62);
+ backdrop-filter:blur(7px);
+ -webkit-backdrop-filter:blur(7px);
+ padding:13px;border-radius:9px;min-width:145px;flex:1
+}
 .metric strong{display:block;color:#fb923c;font-size:20px;margin-top:7px}
 .muted{color:#cbd5e1;font-size:14px}
 #status{margin-top:10px;color:#cbd5e1}
@@ -676,6 +697,27 @@ class GPSHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+
+        if path == "/assets/lpu-building.png":
+            image_path = os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                "assets",
+                "lpu-building.png"
+            )
+            try:
+                with open(image_path, "rb") as image_file:
+                    image_data = image_file.read()
+            except FileNotFoundError:
+                self.send_error(404, "Building image not found")
+                return
+
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(image_data)))
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.end_headers()
+            self.wfile.write(image_data)
+            return
 
         if path == "/phone":
             body = PHONE_PAGE.encode("utf-8")
