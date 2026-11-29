@@ -296,23 +296,23 @@ DASHBOARD_PAGE = r"""
 *{box-sizing:border-box}
 body{
  margin:0;
- background:linear-gradient(rgba(8,15,30,.72),rgba(8,15,30,.78)),
+ background:linear-gradient(rgba(8,15,30,.48),rgba(8,15,30,.55)),
  url('/assets/lpu-building.png') center center / cover fixed no-repeat;
  color:white;font-family:Arial,sans-serif
 }
 header{
  padding:18px 22px;
- background:rgba(30,41,59,.70);
- backdrop-filter:blur(10px);
- -webkit-backdrop-filter:blur(10px);
+ background:rgba(30,41,59,.32);
+ backdrop-filter:blur(8px);
+ -webkit-backdrop-filter:blur(8px);
 }
 h2{margin:0;color:#fb923c}
 main{padding:18px;max-width:1200px;margin:auto}
 .panel{
- background:rgba(30,41,59,.70);
- backdrop-filter:blur(9px);
- -webkit-backdrop-filter:blur(9px);
- border:1px solid rgba(255,255,255,.10);
+ background:rgba(30,41,59,.32);
+ backdrop-filter:blur(8px);
+ -webkit-backdrop-filter:blur(8px);
+ border:1px solid rgba(255,255,255,.14);
  padding:18px;border-radius:14px;margin-bottom:15px
 }
 input,button{padding:12px;border-radius:8px;font-size:15px}
@@ -321,9 +321,9 @@ button{background:#f97316;border:0;font-weight:bold;cursor:pointer}
 #map{height:65vh;min-height:380px;border-radius:12px}
 .metrics{display:flex;gap:12px;flex-wrap:wrap}
 .metric{
- background:rgba(15,23,42,.62);
- backdrop-filter:blur(7px);
- -webkit-backdrop-filter:blur(7px);
+ background:rgba(15,23,42,.28);
+ backdrop-filter:blur(6px);
+ -webkit-backdrop-filter:blur(6px);
  padding:13px;border-radius:9px;min-width:145px;flex:1
 }
 .metric strong{display:block;color:#fb923c;font-size:20px;margin-top:7px}
