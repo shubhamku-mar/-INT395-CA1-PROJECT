@@ -5,6 +5,7 @@ import streamlit.components.v1 as components
 
 from assets.frontend_theme import (
     inject_lpu_theme,
+    inject_lpu_page_background,
     render_top_banner,
     render_cinematic_footer,
     get_lpu_logo_url,
@@ -22,6 +23,7 @@ require_app_login()
 
 # 2. Inject Black & Dark Orange Theme
 inject_lpu_theme()
+inject_lpu_page_background()
 render_top_banner()
 
 # 3. Floating Header Navigation Bar

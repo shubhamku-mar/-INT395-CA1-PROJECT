@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 from app_auth import require_app_login
 import streamlit.components.v1 as components
-from assets.frontend_theme import inject_lpu_theme, render_top_banner, render_cinematic_footer, get_lpu_logo_url, get_lpu_campus_url
+from assets.frontend_theme import inject_lpu_theme, inject_lpu_page_background, render_top_banner, render_cinematic_footer, get_lpu_logo_url, get_lpu_campus_url
 
 
 # ============================================================
@@ -194,6 +194,7 @@ demand_pipeline, master_df, travel_matrices = load_backend_artifacts()
 # 4. DESIGN — LPU BLACK & DARK ORANGE THEME
 # ============================================================
 inject_lpu_theme()
+inject_lpu_page_background()
 render_top_banner()
 
 st.markdown('''
@@ -1221,6 +1222,113 @@ if run_analysis:
                 "Check LPU_All_Locations.xlsx, "
                 "Route_Recommendation/routefinder.py, "
                 "location IDs, and internet access."
+            )
+
+
+        # ========================================================
+        # ROUTE COMPARISON GRAPH
+        # Uses actual shortest, fastest, and saved matrix results.
+        # ========================================================
+        route_graph_rows = []
+
+        if shortest is not None:
+            route_graph_rows.append((
+                "Shortest route",
+                float(shortest["distance"]) / 1000.0,
+                float(shortest["duration"]) / 60.0,
+            ))
+
+        if fastest is not None:
+            route_graph_rows.append((
+                "Fastest route",
+                float(fastest["distance"]) / 1000.0,
+                float(fastest["duration"]) / 60.0,
+            ))
+
+        if (
+            matrix_distance_result is not None
+            and matrix_time_result is not None
+            and pd.notna(matrix_distance_result)
+            and pd.notna(matrix_time_result)
+        ):
+            route_graph_rows.append((
+                "Saved matrix estimate",
+                float(matrix_distance_result) / 1000.0,
+                float(matrix_time_result),
+            ))
+
+        if route_graph_rows:
+            max_distance_km = max(
+                (item[1] for item in route_graph_rows), default=1.0
+            ) or 1.0
+
+            max_time_min = max(
+                (item[2] for item in route_graph_rows), default=1.0
+            ) or 1.0
+
+            distance_bars = ""
+            time_bars = ""
+
+            for label, distance_km, time_min in route_graph_rows:
+                distance_width = max(
+                    3, distance_km / max_distance_km * 100
+                )
+                time_width = max(
+                    3, time_min / max_time_min * 100
+                )
+
+                distance_bars += (
+                    f'<div style="margin:15px 0;">'
+                    f'<div style="display:flex;justify-content:space-between;'
+                    f'gap:10px;margin-bottom:6px;">'
+                    f'<span>{label}</span>'
+                    f'<b>{distance_km:.3f} km</b></div>'
+                    f'<div style="height:13px;background:#e8edf4;'
+                    f'border-radius:20px;overflow:hidden;">'
+                    f'<div style="height:100%;width:{distance_width:.2f}%;'
+                    f'background:linear-gradient(90deg,#2563eb,#06b6d4);'
+                    f'border-radius:20px;"></div></div></div>'
+                )
+
+                time_bars += (
+                    f'<div style="margin:15px 0;">'
+                    f'<div style="display:flex;justify-content:space-between;'
+                    f'gap:10px;margin-bottom:6px;">'
+                    f'<span>{label}</span>'
+                    f'<b>{time_min:.2f} min</b></div>'
+                    f'<div style="height:13px;background:#e8edf4;'
+                    f'border-radius:20px;overflow:hidden;">'
+                    f'<div style="height:100%;width:{time_width:.2f}%;'
+                    f'background:linear-gradient(90deg,#f97316,#ec4899);'
+                    f'border-radius:20px;"></div></div></div>'
+                )
+
+            graph_html = (
+                '<div style="padding:20px;border:1px solid #d8dee9;'
+                'border-radius:16px;background:rgba(255,255,255,0.94);'
+                'color:#172033;margin-top:18px;">'
+                '<h3 style="margin:0 0 5px 0;">Route Metrics Comparison</h3>'
+                '<p style="margin:0 0 18px 0;color:#64748b;'
+                'font-size:13px;">'
+                f'{pickup_name} → {drop_name} · Based on calculated route values'
+                '</p>'
+                '<div style="display:grid;'
+                'grid-template-columns:repeat(auto-fit,minmax(230px,1fr));'
+                'gap:22px;">'
+                '<div><h4 style="margin-bottom:12px;color:#2563eb;">'
+                'Distance</h4>'
+                f'{distance_bars}</div>'
+                '<div><h4 style="margin-bottom:12px;color:#ea580c;">'
+                'Estimated Travel Time</h4>'
+                f'{time_bars}</div>'
+                '</div></div>'
+            )
+
+            st.markdown(graph_html, unsafe_allow_html=True)
+        else:
+            st.info(
+                "The route comparison graph is unavailable because "
+                "no valid calculated route values were returned."
             )
 
 st.markdown(

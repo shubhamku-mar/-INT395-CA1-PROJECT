@@ -38,6 +38,29 @@ def get_lpu_campus_url():
 def get_lpu_background_url():
     return get_asset_b64("lpu_campus_background.jpg", "image/jpeg")
 
+
+def inject_lpu_page_background():
+    """Apply the LPU campus photo as a full-page background."""
+    background_url = get_lpu_background_url()
+
+    if background_url:
+        st.markdown(
+            f"""
+            <style>
+            .stApp {{
+                background:
+                    linear-gradient(
+                        rgba(8, 8, 8, 0.48),
+                        rgba(8, 8, 8, 0.58)
+                    ),
+                    url("{background_url}")
+                    center center / cover fixed no-repeat !important;
+            }}
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
+
 def inject_lpu_theme():
     """Injects the cinematic Black and Dark Orange theme stylesheet."""
     st.markdown(
