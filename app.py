@@ -12,6 +12,7 @@ from assets.frontend_theme import (
     render_cinematic_footer,
     get_lpu_logo_url,
     get_lpu_campus_url,
+    get_lpu_background_url,
 )
 
 # 1. Page Configuration (Must be first Streamlit command)
@@ -25,7 +26,24 @@ st.set_page_config(
 require_app_login()
 
 # 2. Inject Black & Dark Orange Theme Styles
+
 inject_lpu_theme()
+
+# SHUTTLELYZE_HOME_CAMPUS_BACKGROUND
+home_background_url = get_lpu_background_url()
+if home_background_url:
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background:
+                linear-gradient(rgba(8, 8, 8, 0.48), rgba(8, 8, 8, 0.58)),
+                url("{home_background_url}") center center / cover fixed no-repeat !important;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 # 3. Centered LPU Logo Loading Screen (Smooth opening animation)
 render_centered_loading_screen()

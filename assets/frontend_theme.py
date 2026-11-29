@@ -35,6 +35,9 @@ def get_lpu_logo_url():
 def get_lpu_campus_url():
     return get_asset_b64("lpu_campus.jpg", "image/jpeg")
 
+def get_lpu_background_url():
+    return get_asset_b64("lpu_campus_background.jpg", "image/jpeg")
+
 def inject_lpu_theme():
     """Injects the cinematic Black and Dark Orange theme stylesheet."""
     st.markdown(
