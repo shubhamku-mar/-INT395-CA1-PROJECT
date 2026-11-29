@@ -336,11 +336,11 @@ def inject_lpu_theme():
             text-shadow: 0 0 12px rgba(255, 106, 0, 0.6);
         }
 
-        /* Style navigation buttons to look like clean dark-orange pills */
+        /* Solid black and orange navigation buttons */
         [data-testid="stHorizontalBlock"] button[kind="secondary"] {
-            background: rgba(255, 255, 255, 0.04) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            color: #B3B3B3 !important;
+            background: #080808 !important;
+            border: 1px solid #FF6A00 !important;
+            color: #FFFFFF !important;
             border-radius: 8px !important;
             padding: 8px 14px !important;
             font-size: 13px !important;
@@ -350,10 +350,10 @@ def inject_lpu_theme():
             transition: all 0.25s ease !important;
         }
         [data-testid="stHorizontalBlock"] button[kind="secondary"]:hover {
-            background: rgba(255, 106, 0, 0.15) !important;
-            border-color: rgba(255, 106, 0, 0.5) !important;
-            color: #FF6A00 !important;
-            box-shadow: 0 0 15px rgba(255, 106, 0, 0.25) !important;
+            background: #FF6A00 !important;
+            border-color: #FF6A00 !important;
+            color: #080808 !important;
+            box-shadow: 0 0 15px rgba(255, 106, 0, 0.4) !important;
         }
 
         /* -------------------------------------------------------------
